@@ -1,7 +1,7 @@
 (defsystem "repl-backend-swank"
   :version "0.3.0"
   :description "SLIME Swank wire backend for repl-protocol"
-  :author "egao1980"
+  :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ((:version "repl-protocol" "0.4.0") "repl-protocol/swank-family")
   ;; Spawned images load swank (ghcr.io/egao1980/cl-systems/swank) with ASDF;
