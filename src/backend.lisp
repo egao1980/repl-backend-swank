@@ -53,6 +53,24 @@
 (defmethod repl-connect ((backend swank-backend) &key (host "127.0.0.1") port)
   (open-wire-connection 'swank-connection host port :backend backend))
 
+(defparameter *miser-ext-symbols*
+  '("*INVOKE-DEBUGGER-HOOK*" "COMPILE-AND-LOAD-STRING" "COMPILER-SOURCE-LOCATION"
+    "DEFINITION-SOURCE" "FLOAT-INFINITY-P" "FLOAT-NAN-P" "FUNCTION-CALLEES"
+    "FUNCTION-LAMBDA-LIST" "HASH-TABLE-WEAKNESS" "MACROEXPAND-ALL" "OCTETS-TO-STRING"
+    "PACKAGE-LOCAL-NICKNAMES" "RESOLVE-SOURCE-PATHNAME" "STRING-TO-OCTETS" "TYPE-NAME-P"
+    "WHO-CALLS" "WITH-COMPILATION-POLICY")
+  "MISER-EXT symbols Swank's Miser backend (swank/miser.lisp) uses. Miser 0.4.0
+exports them all; 0.1.0 lacks ten.")
+
+(defun miser-floor-form ()
+  "--eval form (a string) that, on Miser, stops with an error naming the Miser
+Swank needs when MISER-EXT lacks a symbol in *MISER-EXT-SYMBOLS*. Elsewhere
+it does nothing."
+  (with-standard-io-syntax
+      (let ((*print-readably* nil))
+        (format nil "(let ((p (find-package \"MISER-EXT\"))) (when p (let ((missing (remove-if (lambda (n) (eq :external (nth-value 1 (find-symbol n p)))) '~S))) (when missing (error \"Swank on Miser needs Miser 0.4.0 or later: this Miser (~~A) does not export ~~{MISER-EXT:~~A~~^, ~~}.\" (lisp-implementation-version) missing)))))"
+                *miser-ext-symbols*))))
+
 (defun swank-loader-forms (port-file)
   "--eval forms that load Swank with ASDF and start a server writing its port
 to PORT-FILE. Swank resolves from the directory this image finds it in (the
@@ -61,6 +79,7 @@ own registry; never from Quicklisp."
   (remove nil
           (list "(require :asdf)"
                 (system-registry-form '("swank"))
+                (miser-floor-form)
                 "(asdf:load-system :swank)"
                 (format nil "(funcall (intern \"START-SERVER\" :swank) ~S :dont-close t)" port-file))))
 

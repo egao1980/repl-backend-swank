@@ -1,5 +1,5 @@
 (defsystem "repl-backend-swank"
-  :version "0.3.1"
+  :version "0.3.2"
   :description "SLIME Swank wire backend for repl-protocol"
   :author "Nikolai Matiushev"
   :license "MIT"
