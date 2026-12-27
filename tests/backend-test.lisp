@@ -30,6 +30,9 @@
 
 (deftest swank-conformance
   (process-backend-uiop:use-uiop-process-backend)
-  (let ((conn (repl-spawn (make-swank-backend))))
+  (let* ((conn (repl-spawn (make-swank-backend)))
+         (log (connection-log-file conn)))
+    (ok (probe-file log))
     (unwind-protect (repl-protocol/conformance:run-conformance conn)
-      (repl-disconnect conn :kill t))))
+      (repl-disconnect conn :kill t))
+    (ok (not (probe-file log)) "the image's log is deleted with it")))
